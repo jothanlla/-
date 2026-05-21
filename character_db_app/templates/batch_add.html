@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}批量添加 - 汉字数据管理系统{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom: 25px;">📥 批量添加单位</h2>
+
+<div class="alert" style="background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; margin-bottom: 25px;">
+    <strong>💡 使用说明：</strong><br>
+    • 可以一次输入多个单位，用换行、逗号或空格分隔<br>
+    • 例如：你 我 他 她 它<br>
+    • 或者：你，我，他，她，它<br>
+    • 或者每行一个：<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;你<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;我<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;他
+</div>
+
+<form id="batchForm">
+    <div class="form-group">
+        <label for="content_list">单位内容列表 <span style="color: #dc3545;">*</span></label>
+        <textarea id="content_list" name="content_list" rows="10" 
+                  placeholder="在此输入多个单位，例如：&#10;你&#10;我&#10;他&#10;她&#10;它" required></textarea>
+    </div>
+    
+    <div class="form-group">
+        <label for="type">单位类型</label>
+        <select id="type" name="type">
+            <option value="汉字">汉字</option>
+            <option value="英文单词">英文单词</option>
+            <option value="词组">词组</option>
+            <option value="其他">其他</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="category">分类</label>
+        <select id="category" name="category">
+            {% for cat in categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label>
+            <input type="checkbox" id="auto_fill_pinyin" name="auto_fill_pinyin">
+            自动填充拼音（仅对汉字有效，需后续实现拼音库集成）
+        </label>
+    </div>
+    
+    <div style="display: flex; gap: 15px; margin-top: 30px;">
+        <button type="submit" class="btn btn-success" style="padding: 12px 30px;">✅ 批量添加</button>
+        <a href="/units" class="btn" style="padding: 12px 30px; background: #6c757d;">返回单位列表</a>
+    </div>
+</form>
+
+<div id="result" style="margin-top: 20px;"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('batchForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    // 显示加载状态
+    document.getElementById('result').innerHTML = `
+        <div class="alert" style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba;">
+            🔄 正在处理中，请稍候...
+        </div>
+    `;
+    
+    fetch('/units/batch_add', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('result').innerHTML = `
+                <div class="alert alert-success">
+                    <strong>✅ 批量添加完成！</strong><br>
+                    成功添加：<strong style="color: #28a745;">${data.added}</strong> 个单位<br>
+                    ${data.skipped > 0 ? '跳过（已存在）：<strong style="color: #ffc107;">' + data.skipped + '</strong> 个单位' : ''}
+                </div>
+            `;
+            
+            // 清空表单
+            document.getElementById('batchForm').reset();
+            
+            // 询问是否查看结果
+            setTimeout(() => {
+                if (confirm('批量添加完成！是否查看单位列表？\n点击"确定"查看，点击"取消"继续添加。')) {
+                    window.location.href = '/units';
+                }
+            }, 1000);
+        } else {
+            document.getElementById('result').innerHTML = `
+                <div class="alert alert-error" style="background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;">
+                    <strong>❌ 添加失败：</strong>${data.error}
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('result').innerHTML = `
+            <div class="alert alert-error" style="background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;">
+                <strong>❌ 错误：</strong>添加时出错，请重试
+            </div>
+        `;
+    });
+});
+</script>
+{% endblock %}

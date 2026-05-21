@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}规则管理 - 汉字数据管理系统{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom: 25px;">⚙️ 属性规则管理</h2>
+
+<div class="alert" style="background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; margin-bottom: 25px;">
+    <strong>💡 规则说明：</strong><br>
+    • 规则用于定义单位可以拥有的属性类型<br>
+    • 例如：拼音、部首、方言发音等<br>
+    • 定义规则后，在编辑单位时会自动显示对应的输入框<br>
+    • 规则可以随时修改和删除
+</div>
+
+<h3 style="margin-bottom: 20px;">📋 现有规则</h3>
+
+{% if attribute_rules %}
+<div class="category-stats">
+    {% for rule_name, rule_config in attribute_rules.items() %}
+    <div class="category-card" style="border-left-color: #764ba2;">
+        <h4>{{ rule_name }}</h4>
+        <p>类型：<strong>{{ rule_config.type }}</strong></p>
+        {% if rule_config.description %}
+        <p>说明：{{ rule_config.description }}</p>
+        {% endif %}
+        {% if rule_config.options %}
+        <p>选项：{{ rule_config.options | join(', ') }}</p>
+        {% endif %}
+        <form action="/rules/{{ rule_name }}/delete" method="POST" style="margin-top: 15px;" onsubmit="return confirm('确定要删除这个规则吗？');">
+            <button type="submit" class="btn btn-danger" style="padding: 8px 15px;">🗑️ 删除</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert" style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; text-align: center; padding: 30px;">
+    <p>暂无规则，请添加新规则</p>
+</div>
+{% endif %}
+
+<h3 style="margin: 40px 0 20px;">➕ 添加新规则</h3>
+
+<form id="addRuleForm">
+    <div class="form-group">
+        <label for="rule_name">规则名称 <span style="color: #dc3545;">*</span></label>
+        <input type="text" id="rule_name" name="rule_name" placeholder="例如：拼音、部首、上海话发音" required>
+    </div>
+    
+    <div class="form-group">
+        <label for="rule_type">规则类型</label>
+        <select id="rule_type" name="rule_type">
+            <option value="text">文本输入</option>
+            <option value="select">下拉选择</option>
+            <option value="number">数字</option>
+        </select>
+        <small style="color: #6c757d; display: block; margin-top: 5px;">
+            选择"下拉选择"时，需要在下方填写选项列表
+        </small>
+    </div>
+    
+    <div class="form-group">
+        <label for="description">规则说明</label>
+        <input type="text" id="description" name="description" placeholder="例如：使用汉语拼音标注发音">
+    </div>
+    
+    <div class="form-group">
+        <label for="options">选项列表（仅当下拉选择时需要）</label>
+        <textarea id="options" name="options" rows="4" placeholder="用逗号分隔，例如：北京话，上海话，厦门话，广州话"></textarea>
+    </div>
+    
+    <button type="submit" class="btn btn-success" style="padding: 12px 30px;">✅ 添加规则</button>
+</form>
+
+<div id="result" style="margin-top: 20px;"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('addRuleForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('/rules/add', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('result').innerHTML = `
+                <div class="alert alert-success">
+                    <strong>✅ 规则添加成功！</strong><br>
+                    规则名：${formData.get('rule_name')}
+                </div>
+            `;
+            
+            // 清空表单
+            document.getElementById('addRuleForm').reset();
+            
+            // 刷新页面
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
+        } else {
+            document.getElementById('result').innerHTML = `
+                <div class="alert alert-error" style="background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;">
+                    <strong>❌ 添加失败：</strong>${data.error}
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('result').innerHTML = `
+            <div class="alert alert-error" style="background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;">
+                <strong>❌ 错误：</strong>添加时出错，请重试
+            </div>
+        `;
+    });
+});
+</script>
+{% endblock %}

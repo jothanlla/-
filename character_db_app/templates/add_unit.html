@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}添加单位 - 汉字数据管理系统{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom: 25px;">➕ 添加单个单位</h2>
+
+<form id="addForm">
+    <div class="form-group">
+        <label for="content">单位内容 <span style="color: #dc3545;">*</span></label>
+        <input type="text" id="content" name="content" placeholder="例如：你、我、他（汉字）或 hello、world（英文单词）" required>
+    </div>
+    
+    <div class="form-group">
+        <label for="type">单位类型</label>
+        <select id="type" name="type">
+            <option value="汉字">汉字</option>
+            <option value="英文单词">英文单词</option>
+            <option value="词组">词组</option>
+            <option value="其他">其他</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="category">分类</label>
+        <select id="category" name="category">
+            {% for cat in categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div style="display: flex; gap: 15px; margin-top: 30px;">
+        <button type="submit" class="btn btn-success" style="padding: 12px 30px;">✅ 添加单位</button>
+        <a href="/units" class="btn" style="padding: 12px 30px; background: #6c757d;">返回单位列表</a>
+    </div>
+</form>
+
+<div id="result" style="margin-top: 20px;"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('addForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('/unit/add', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('result').innerHTML = `
+                <div class="alert alert-success">
+                    <strong>✅ 添加成功！</strong><br>
+                    内容：${data.unit.content}<br>
+                    类型：${data.unit.type}<br>
+                    分类：${data.unit.category}
+                </div>
+            `;
+            
+            // 清空表单
+            document.getElementById('addForm').reset();
+            
+            // 询问是否继续添加
+            setTimeout(() => {
+                if (confirm('添加成功！是否继续添加另一个单位？\n点击"确定"继续添加，点击"取消"查看单位列表。')) {
+                    // 保持当前页面
+                } else {
+                    window.location.href = '/units';
+                }
+            }, 500);
+        } else {
+            document.getElementById('result').innerHTML = `
+                <div class="alert alert-error" style="background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;">
+                    <strong>❌ 添加失败：</strong>${data.error}
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('result').innerHTML = `
+            <div class="alert alert-error" style="background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;">
+                <strong>❌ 错误：</strong>添加时出错，请重试
+            </div>
+        `;
+    });
+});
+</script>
+{% endblock %}
