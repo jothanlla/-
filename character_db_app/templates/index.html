@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 汉字数据管理系统{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom: 25px;">📊 整体统计</h2>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>{{ total }}</h3>
+        <p>总单位数</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+        <h3>{{ processed }}</h3>
+        <p>已完成</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <h3>{{ processing }}</h3>
+        <p>处理中</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+        <h3>{{ unprocessed }}</h3>
+        <p>未处理</p>
+    </div>
+</div>
+
+<h3 style="margin: 30px 0 15px;">📈 处理进度</h3>
+<div class="progress-bar">
+    <div class="progress-fill" style="width: {{ (processed / total * 100) if total > 0 else 0 }}%;">
+        {{ "%.1f"|format((processed / total * 100) if total > 0 else 0) }}%
+    </div>
+</div>
+
+{% if category_stats %}
+<h3 style="margin: 30px 0 15px;">📁 分类统计</h3>
+<div class="category-stats">
+    {% for cat, stats in category_stats.items() %}
+    <div class="category-card">
+        <h4>{{ cat }}</h4>
+        <p>总数：<strong>{{ stats.total }}</strong></p>
+        <p>已完成：<span style="color: #28a745;">{{ stats.processed }}</span></p>
+        <p>待处理：<span style="color: #dc3545;">{{ stats.unprocessed }}</span></p>
+        <div class="progress-bar" style="height: 10px; margin-top: 10px;">
+            <div class="progress-fill" style="width: {{ (stats.processed / stats.total * 100) if stats.total > 0 else 0 }}%; height: 100%; font-size: 0.8em;">
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<h3 style="margin: 30px 0 15px;">🚀 快速操作</h3>
+<div style="display: flex; gap: 15px; flex-wrap: wrap;">
+    <a href="/unit/add" class="btn">➕ 添加单个单位</a>
+    <a href="/units/batch_add" class="btn btn-success">📥 批量添加</a>
+    <a href="/units" class="btn btn-info" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">📝 管理单位</a>
+    <a href="/rules" class="btn" style="background: linear-gradient(135deg, #8e2de2 0%, #4a00e0 100%);">⚙️ 设置规则</a>
+</div>
+
+{% if total == 0 %}
+<div class="alert alert-info" style="margin-top: 30px; background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb;">
+    <strong>💡 提示：</strong> 数据库还没有数据，点击上方按钮开始添加汉字或单词吧！
+</div>
+{% endif %}
+{% endblock %}

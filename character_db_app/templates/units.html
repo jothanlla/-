@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}单位管理 - 汉字数据管理系统{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom: 25px;">📝 单位管理</h2>
+
+<div class="filter-bar">
+    <form method="GET" action="/units" style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <select name="category" onchange="this.form.submit()">
+            <option value="">所有分类</option>
+            {% for cat in categories %}
+            <option value="{{ cat }}" {% if current_category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+        
+        <select name="status" onchange="this.form.submit()">
+            <option value="">所有状态</option>
+            <option value="未处理" {% if current_status == '未处理' %}selected{% endif %}>未处理</option>
+            <option value="处理中" {% if current_status == '处理中' %}selected{% endif %}>处理中</option>
+            <option value="已完成" {% if current_status == '已完成' %}selected{% endif %}>已完成</option>
+        </select>
+        
+        <input type="text" name="search" placeholder="搜索内容..." value="{{ current_search }}" style="min-width: 200px;">
+        <button type="submit" class="btn" style="padding: 10px 20px;">🔍 搜索</button>
+        {% if current_category or current_status or current_search %}
+        <a href="/units" class="btn btn-danger" style="padding: 10px 20px;">清空筛选</a>
+        {% endif %}
+    </form>
+</div>
+
+<div style="margin-bottom: 20px; color: #6c757d;">
+    共找到 <strong>{{ units|length }}</strong> 个单位
+</div>
+
+{% if units %}
+<table>
+    <thead>
+        <tr>
+            <th>内容</th>
+            <th>类型</th>
+            <th>分类</th>
+            <th>状态</th>
+            <th>属性</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for unit in units %}
+        <tr>
+            <td style="font-size: 1.3em; font-weight: bold;">{{ unit.content }}</td>
+            <td>{{ unit.type }}</td>
+            <td><span class="badge badge-secondary">{{ unit.category }}</span></td>
+            <td>
+                {% if unit.status == '已完成' %}
+                <span class="badge badge-success">✅ 已完成</span>
+                {% elif unit.status == '处理中' %}
+                <span class="badge badge-info">🔄 处理中</span>
+                {% else %}
+                <span class="badge badge-warning">⏳ 未处理</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if unit.attributes %}
+                <small>
+                {% for key, value in unit.attributes.items() %}
+                <span class="badge badge-info" style="margin: 2px;">{{ key }}: {{ value[:15] }}{% if value|length > 15 %}...{% endif %}</span>
+                {% endfor %}
+                </small>
+                {% else %}
+                <span style="color: #adb5bd;">无属性</span>
+                {% endif %}
+            </td>
+            <td>
+                <div class="action-buttons">
+                    <a href="/unit/{{ unit.id }}" class="btn" style="padding: 6px 12px;">✏️ 编辑</a>
+                    <button onclick="deleteUnit('{{ unit.id }}')" class="btn btn-danger" style="padding: 6px 12px;">🗑️ 删除</button>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert" style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; text-align: center; padding: 40px;">
+    <h3 style="margin-bottom: 15px;">😕 没有找到符合条件的单位</h3>
+    <p>试试调整筛选条件，或者<a href="/unit/add" style="color: #667eea; font-weight: bold;">添加新单位</a></p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function deleteUnit(unitId) {
+    if (confirm('确定要删除这个单位吗？此操作不可恢复。')) {
+        fetch('/unit/' + unitId + '/delete', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('删除成功！');
+                location.reload();
+            } else {
+                alert('删除失败：' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('删除时出错，请重试');
+        });
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,104 @@
+{
+  "units": [
+    {
+      "id": "汉字_你_0",
+      "content": "你",
+      "unit_type": "汉字",
+      "category": "默认分类",
+      "status": "未处理",
+      "attributes": {},
+      "created_at": "2026-05-21T07:38:01.965228",
+      "updated_at": "2026-05-21T07:38:01.965240",
+      "notes": ""
+    },
+    {
+      "id": "汉字_我_1",
+      "content": "我",
+      "unit_type": "汉字",
+      "category": "默认分类",
+      "status": "未处理",
+      "attributes": {},
+      "created_at": "2026-05-21T07:38:01.965493",
+      "updated_at": "2026-05-21T07:38:01.965499",
+      "notes": ""
+    },
+    {
+      "id": "汉字_他_2",
+      "content": "他",
+      "unit_type": "汉字",
+      "category": "默认分类",
+      "status": "未处理",
+      "attributes": {},
+      "created_at": "2026-05-21T07:38:01.966093",
+      "updated_at": "2026-05-21T07:38:01.966099",
+      "notes": ""
+    }
+  ],
+  "attribute_rules": [
+    {
+      "name": "字形",
+      "description_type": "汉字结构",
+      "required": false,
+      "options": [
+        "独体字",
+        "左右结构",
+        "上下结构",
+        "包围结构"
+      ],
+      "editable": true
+    },
+    {
+      "name": "部首",
+      "description_type": "汉字部首",
+      "required": false,
+      "options": [],
+      "editable": true
+    },
+    {
+      "name": "笔画数",
+      "description_type": "数字",
+      "required": false,
+      "options": [],
+      "editable": true
+    },
+    {
+      "name": "拼音",
+      "description_type": "汉语拼音",
+      "required": false,
+      "options": [],
+      "editable": true
+    },
+    {
+      "name": "国际音标",
+      "description_type": "IPA",
+      "required": false,
+      "options": [],
+      "editable": true
+    },
+    {
+      "name": "方言 - 上海话",
+      "description_type": "拼音变体",
+      "required": false,
+      "options": [],
+      "editable": true
+    },
+    {
+      "name": "方言 - 粤语",
+      "description_type": "粤拼",
+      "required": false,
+      "options": [],
+      "editable": true
+    },
+    {
+      "name": "释义",
+      "description_type": "文本",
+      "required": false,
+      "options": [],
+      "editable": true
+    }
+  ],
+  "categories": [
+    "默认分类"
+  ],
+  "type_mappings": {}
+}

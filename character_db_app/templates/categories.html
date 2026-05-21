@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}分类管理 - 汉字数据管理系统{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom: 25px;">📁 分类管理</h2>
+
+<div class="alert" style="background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; margin-bottom: 25px;">
+    <strong>💡 分类说明：</strong><br>
+    • 分类用于将单位分组，便于管理和筛选<br>
+    • 例如：常用汉字、生僻字、动词、名词等<br>
+    • 可以按分类查看处理进度<br>
+    • 删除分类不会影响已有的单位
+</div>
+
+<h3 style="margin-bottom: 20px;">📋 现有分类</h3>
+
+<div class="category-stats">
+    {% for cat in categories %}
+    <div class="category-card">
+        <h4>{{ cat }}</h4>
+    </div>
+    {% endfor %}
+</div>
+
+<h3 style="margin: 40px 0 20px;">➕ 添加新分类</h3>
+
+<form id="addCategoryForm">
+    <div class="form-group">
+        <label for="category_name">分类名称 <span style="color: #dc3545;">*</span></label>
+        <input type="text" id="category_name" name="category_name" placeholder="例如：常用汉字、动词、名词" required>
+    </div>
+    
+    <button type="submit" class="btn btn-success" style="padding: 12px 30px;">✅ 添加分类</button>
+</form>
+
+<div id="result" style="margin-top: 20px;"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('addCategoryForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('/categories/add', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('result').innerHTML = `
+                <div class="alert alert-success">
+                    <strong>✅ 分类添加成功！</strong><br>
+                    分类名：${formData.get('category_name')}
+                </div>
+            `;
+            
+            // 清空表单
+            document.getElementById('addCategoryForm').reset();
+            
+            // 刷新页面
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
+        } else {
+            document.getElementById('result').innerHTML = `
+                <div class="alert alert-error" style="background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;">
+                    <strong>❌ 添加失败：</strong>${data.error}
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('result').innerHTML = `
+            <div class="alert alert-error" style="background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;">
+                <strong>❌ 错误：</strong>添加时出错，请重试
+            </div>
+        `;
+    });
+});
+</script>
+{% endblock %}
